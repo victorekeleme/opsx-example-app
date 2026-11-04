@@ -1,0 +1,30 @@
+# The Build: runs the tests, then builds the image and pushes it.
+# Change repo_url if you fork this, and `to` to a registry you can push to
+# (and save a registry connection for it in opsx).
+type: build
+name: hello-ci
+repo_url: github.com/victorekeleme/opsx-example-app
+ref: main
+triggers:
+  - { type: push, name: main-push, branches: { include: [main] } }
+  - { type: pull_request, name: pr, branches: { include: [main] } }
+stages:
+  - name: test
+    base_image: golang:1.26-alpine
+    cache:
+      - { path: /go/pkg/mod, key: [go.mod] }
+    steps:
+      - name: Format, vet and test
+        script: |
+          set -e
+          test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+          go vet ./...
+          go test ./...
+publish:
+  - type: image
+    name: hello
+    path: Dockerfile
+    to: registry.example.com/opsx-example-app
+    tags: ["{commit_short}", "latest"]
+    depends_on: [test]
+    cache: { enabled: true }

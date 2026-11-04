@@ -1,0 +1,15 @@
+# The whole image, with its tag. An App that follows a Build sets this.
+image: registry.example.com/opsx-example-app:latest
+replicaCount: 2
+
+# What the page says and looks like.
+message: Hello from opsx
+color: "#1f6feb"
+
+# Ways to make a release bad on purpose, for rollouts, verification and rollbacks.
+broken: false
+errorRatePercent: 0
+startupDelaySeconds: 0
+
+service:
+  port: 80

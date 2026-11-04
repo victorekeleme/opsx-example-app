@@ -1,0 +1,27 @@
+# A smoke Test of a running copy. Its target is the Service address of the App,
+# so during a blue-green rollout opsx runs it against the new version's preview
+# Service, before any traffic is switched.
+type: test
+name: hello-smoke
+repo_url: github.com/victorekeleme/opsx-example-app
+ref: main
+target:
+  url: http://hello.hello.svc
+  app: hello
+  run_on_deploy: true
+stages:
+  - name: smoke
+    base_image: curlimages/curl:8.11.1
+    checkout: none
+    steps:
+      - name: Health and readiness
+        script: |
+          set -e
+          curl -fsS "$TARGET_URL/healthz"
+          curl -fsS "$TARGET_URL/readyz"
+      - name: The page says something and the version is known
+        script: |
+          set -e
+          page=$(curl -fsS "$TARGET_URL/")
+          echo "$page" | grep -q "<h1" || { echo "no heading"; exit 1; }
+          curl -fsS "$TARGET_URL/api/info" | tee /dev/stderr | grep -q '"version":"[^"]\+"'

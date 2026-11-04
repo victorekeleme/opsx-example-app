@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}
+  labels:
+    app.kubernetes.io/name: hello
+    app.kubernetes.io/instance: {{ .Release.Name }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hello
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: hello
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+        - name: hello
+          image: {{ .Values.image | quote }}
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: MESSAGE
+              value: {{ .Values.message | quote }}
+            - name: COLOR
+              value: {{ .Values.color | quote }}
+            - name: BROKEN
+              value: {{ .Values.broken | quote }}
+            - name: ERROR_RATE_PERCENT
+              value: {{ .Values.errorRatePercent | quote }}
+            - name: STARTUP_DELAY_SECONDS
+              value: {{ .Values.startupDelaySeconds | quote }}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef:
+                  fieldPath: metadata.name
+          livenessProbe:
+            httpGet: {path: /healthz, port: http}
+            periodSeconds: 10
+          readinessProbe:
+            httpGet: {path: /readyz, port: http}
+            periodSeconds: 3
+          resources:
+            requests: {cpu: 20m, memory: 24Mi}
+            limits: {cpu: 200m, memory: 64Mi}

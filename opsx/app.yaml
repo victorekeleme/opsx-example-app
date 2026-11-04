@@ -1,0 +1,42 @@
+# The App: deploys the chart in this repo, follows the Build's image, and rolls
+# out every new version as a blue-green: the new version runs beside the old,
+# the smoke Test runs against it, and traffic switches when someone promotes it.
+# Change the registry in image_source and `values.image` to match build.yaml.
+type: app
+name: hello
+destination:
+  namespace: hello
+  create_namespace: true
+source:
+  chart:
+    type: git
+    repo_url: github.com/victorekeleme/opsx-example-app
+    path: chart/hello
+    ref: main
+  values:
+    image: registry.example.com/opsx-example-app:latest
+    replicaCount: 2
+    message: Hello from opsx
+    color: "#1f6feb"
+  image_source:
+    from_build: hello-ci
+    image: registry.example.com/opsx-example-app
+    tag: "{commit_short}"
+    values_path: image
+    branches: [main]
+    auto_rollout_on_build: true
+sync:
+  auto: true
+  self_heal: true
+  prune: true
+release:
+  rollout:
+    strategy: blue_green
+    workload: Deployment/hello
+    service: Service/hello
+    auto_promote: false
+    scale_down_delay_seconds: 600
+  verify:
+    enabled: true
+    soak_seconds: 30
+    auto_rollback: true
