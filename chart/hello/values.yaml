@@ -13,3 +13,13 @@ startupDelaySeconds: 0
 
 service:
   port: 80
+
+# An address for a browser. previewHost, when set, shows the new version of a
+# blue-green rollout before it is promoted.
+ingress:
+  enabled: false
+  className: ""
+  host: ""
+  previewHost: ""
+  tlsSecretName: ""
+  annotations: {}

@@ -41,6 +41,10 @@ opsx apply -f opsx/build.yaml -f opsx/test.yaml -f opsx/app.yaml
 5. **A flaky release.** Set `errorRatePercent: 30` and add a Prometheus check on `hello_errors_total`; the rollout aborts when the check fails.
 6. **Colours.** Use a different `color` per release, so the page shows at a glance which side answered.
 
+## Seeing it in a browser
+
+The chart's `ingress` values (`enabled`, `className`, `host`, `tlsSecretName`, `annotations`) publish the app. Set `previewHost` too and the new version of a blue-green rollout answers there before you promote it, while `host` still shows the old one.
+
 ## Layout
 
 ```
