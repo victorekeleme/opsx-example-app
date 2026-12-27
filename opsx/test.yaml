@@ -17,11 +17,11 @@ stages:
       - name: Health and readiness
         script: |
           set -e
-          curl -fsS "$TARGET_URL/healthz"
-          curl -fsS "$TARGET_URL/readyz"
+          curl -fsS "$OPSX_TEST_TARGET_URL/healthz"
+          curl -fsS "$OPSX_TEST_TARGET_URL/readyz"
       - name: The page says something and the version is known
         script: |
           set -e
-          page=$(curl -fsS "$TARGET_URL/")
+          page=$(curl -fsS "$OPSX_TEST_TARGET_URL/")
           echo "$page" | grep -q "<h1" || { echo "no heading"; exit 1; }
-          curl -fsS "$TARGET_URL/api/info" | tee /dev/stderr | grep -q '"version":"[^"]\+"'
+          curl -fsS "$OPSX_TEST_TARGET_URL/api/info" | tee /dev/stderr | grep -q '"version":"[^"]\+"'

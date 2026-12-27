@@ -16,13 +16,13 @@ Settings (environment variables, or the chart's values): `MESSAGE`, `COLOR`, `BR
 
 ```sh
 go test ./...
-docker build -t hello --build-arg GIT_COMMIT=$(git rev-parse HEAD) .
+docker build -t hello --build-arg OPSX_GIT_COMMIT=$(git rev-parse HEAD) .
 docker run --rm -p 8080:8080 -e MESSAGE="Hello" hello
 ```
 
 ## Use it with opsx
 
-`opsx/` holds three definitions. Replace `registry.example.com/opsx-example-app` with a registry opsx can push to and the cluster can pull from, and `github.com/victorekeleme/opsx-example-app` if you fork it. opsx needs a git connection for the host (read access is enough) and a registry connection.
+`opsx/` holds three definitions. Replace `registry.example.com/opsx-example-app` in `build.yaml` with a registry opsx can push to and the cluster can pull from, and `github.com/victorekeleme/opsx-example-app` if you fork it. opsx needs a git connection for the host (read access is enough) and a registry connection.
 
 ```sh
 opsx apply -f opsx/build.yaml -f opsx/test.yaml -f opsx/app.yaml

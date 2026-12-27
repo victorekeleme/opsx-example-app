@@ -25,6 +25,6 @@ publish:
     name: hello
     path: Dockerfile
     to: registry.example.com/opsx-example-app
-    tags: ["{commit_short}", "latest"]
+    tags: ["${git.commit_short}", "latest"]
     depends_on: [test]
     cache: { enabled: true }

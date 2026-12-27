@@ -1,7 +1,7 @@
 # The App: deploys the chart in this repo, follows the Build's image, and rolls
 # out every new version as a blue-green: the new version runs beside the old,
 # the smoke Test runs against it, and traffic switches when someone promotes it.
-# Change the registry in image_source and `values.image` to match build.yaml.
+# The image is the one the Build pushed, so the registry is set only in build.yaml.
 type: app
 name: hello
 destination:
@@ -14,15 +14,12 @@ source:
     path: chart/hello
     ref: main
   values:
-    image: registry.example.com/opsx-example-app:latest
+    image: ${build.images.hello.ref}
     replicaCount: 2
     message: Hello from opsx
     color: "#1f6feb"
   image_source:
     from_build: hello-ci
-    image: registry.example.com/opsx-example-app
-    tag: "{commit_short}"
-    values_path: image
     branches: [main]
     auto_rollout_on_build: true
 sync:
@@ -38,5 +35,5 @@ release:
     scale_down_delay_seconds: 600
   verify:
     enabled: true
-    soak_seconds: 30
+    soak: 30s
     auto_rollback: true
